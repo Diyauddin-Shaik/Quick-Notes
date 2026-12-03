@@ -1,0 +1,61 @@
+1. Incoming traffic – User accessing the application
+Browser
+   |
+   v
+DNS – Route 53
+   |
+   v
+AWS WAF (Optional)
+   |
+   v
+CloudFront / CDN (Optional)
+   |
+   v
+Internet Gateway (IGW)
+   |
+   v
+Public Route Table
+Destination: 0.0.0.0/0
+Target: IGW
+   |
+   v
+Internet-facing ALB
+(Public Subnet)
+   |
+   v
+Private Network Communication
+   |
+   v
+Application
+(Private Subnet – EC2 / EKS)
+Small clarification: The ALB forwards traffic to the registered targets using private IP connectivity. 
+The private subnet's local VPC route handles this communication. The ALB doesn't send the incoming request through NAT Gateway.
+
+2. Outgoing traffic – EC2 downloading packages
+Private EC2
+    |
+    v
+Private Route Table
+Destination: 0.0.0.0/0
+Target: NAT Gateway
+    |
+    v
+NAT Gateway
+(Elastic IP attached)
+    |
+    v
+Public Route Table
+Destination: 0.0.0.0/0
+Target: IGW
+    |
+    v
+Internet Gateway
+    |
+    v
+External Internet
+(Package Repository / External API)
+
+
+One final detail: security groups and NACLs must permit the required traffic in both directions. Security groups are stateful, while NACLs are stateless.
+
+
